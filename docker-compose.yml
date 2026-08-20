@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mama_db
+    environment:
+      POSTGRES_USER: mama_user
+      POSTGRES_PASSWORD: mama_password_123
+      POSTGRES_DB: mama_messenger
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mama_user -d mama_messenger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mama_network
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: mama_backend
+    environment:
+      DATABASE_URL: postgresql://mama_user:mama_password_123@postgres:5432/mama_messenger
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: mama_user
+      DB_PASSWORD: mama_password_123
+      DB_NAME: mama_messenger
+      NODE_ENV: production
+      JWT_SECRET: your_jwt_secret_key_change_this
+      JWT_EXPIRY: 24h
+      ENCRYPTION_KEY: your_encryption_key_change_this
+      PORT: 3000
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "313:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./server/src:/app/src
+      - ./server/uploads:/app/uploads
+    networks:
+      - mama_network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: mama_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - mama_network
+    restart: unless-stopped
+
+  coturn:
+    image: coturn/coturn:latest
+    container_name: mama_coturn
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "5349:5349/tcp"
+      - "5349:5349/udp"
+    volumes:
+      - ./webrtc/coturn.conf:/etc/coturn/turnserver.conf
+    networks:
+      - mama_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  mama_network:
+    driver: bridge

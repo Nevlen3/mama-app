@@ -1,0 +1,51 @@
+{
+  "name": "mama-messenger-backend",
+  "version": "1.0.0",
+  "description": "Backend for Mama Messenger - A simple family messenger app",
+  "author": "Dev Team",
+  "license": "MIT",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "node dist/main.js",
+    "dev": "ts-node src/main.ts",
+    "build": "tsc",
+    "watch": "tsc -w",
+    "typeorm": "typeorm",
+    "migration:run": "typeorm migration:run -d dist/database/data-source.js",
+    "migration:generate": "typeorm migration:generate",
+    "seed": "ts-node src/database/seed.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "10.x",
+    "@nestjs/config": "^3.3.0",
+    "@nestjs/core": "10.x",
+    "@nestjs/jwt": "10.x",
+    "@nestjs/passport": "10.x",
+    "@nestjs/platform-express": "10.x",
+    "@nestjs/platform-socket.io": "^10.4.22",
+    "@nestjs/typeorm": "10.x",
+    "@nestjs/websockets": "10.x",
+    "bcryptjs": "2.x",
+    "class-transformer": "0.5.x",
+    "class-validator": "0.14.x",
+    "crypto-js": "4.x",
+    "dotenv": "16.x",
+    "jsonwebtoken": "9.x",
+    "passport": "0.7.x",
+    "passport-jwt": "4.x",
+    "pg": "8.x",
+    "redis": "4.x",
+    "reflect-metadata": "0.1.x",
+    "socket.io": "4.x",
+    "typeorm": "0.3.x",
+    "uuid": "9.x"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "@types/node": "^20.3.1",
+    "@types/passport-jwt": "^3.0.8",
+    "ts-loader": "^9.4.3",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.1.3"
+  }
+}
